@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Simulador de central de ajuda PIM - Unip</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Porto Seguro — Simulador de Chamados 24h</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div class="container">
+
+  <div class="sim-header">
+    <div class="sim-logo">
+      <svg viewBox="0 0 20 20" fill="none">
+        <path d="M10 2L3 6v5c0 4 3.5 7 7 8 3.5-1 7-4 7-8V6L10 2z" fill="white" fill-opacity="0.95"/>
+      </svg>
+    </div>
+    <div>
+      <div class="sim-title">Porto Seguro — Assistência 24h</div>
+      <div class="sim-sub">Simulador de classificação de chamados · PIM I 2026</div>
+    </div>
+  </div>
+
+  <div class="field-group">
+    <label class="field-label">Nome do cliente</label>
+    <input class="name-input" type="text" id="cliente" placeholder="Ex: João Silva" oninput="checkReady()" />
+  </div>
+
+  <div class="field-group">
+    <label class="field-label">Tipo de serviço</label>
+    <div class="options-grid" id="servico-opts">
+      <button class="opt-btn s-blue" data-val="acidente" onclick="selectOpt('servico', this)">Acidente</button>
+      <button class="opt-btn s-blue" data-val="guincho" onclick="selectOpt('servico', this)">Guincho</button>
+      <button class="opt-btn s-blue" data-val="pane seca" onclick="selectOpt('servico', this)">Pane seca</button>
+      <button class="opt-btn s-blue" data-val="chaveiro" onclick="selectOpt('servico', this)">Chaveiro</button>
+      <button class="opt-btn s-blue" data-val="troca de pneu" onclick="selectOpt('servico', this)">Troca de pneu</button>
+      <button class="opt-btn s-blue" data-val="socorro mecanico" onclick="selectOpt('servico', this)">Socorro mecânico</button>
+    </div>
+  </div>
+
+  <div class="field-group">
+    <label class="field-label">Local</label>
+    <div class="options-grid" id="local-opts">
+      <button class="opt-btn s-amber" data-val="via publica" onclick="selectOpt('local', this)">Via pública</button>
+      <button class="opt-btn s-amber" data-val="garagem" onclick="selectOpt('local', this)">Garagem</button>
+      <button class="opt-btn s-amber" data-val="residencia" onclick="selectOpt('local', this)">Residência</button>
+      <button class="opt-btn s-amber" data-val="estacionamento" onclick="selectOpt('local', this)">Estacionamento</button>
+    </div>
+  </div>
+
+  <div class="field-group">
+    <label class="field-label">Horário</label>
+    <div class="options-grid" id="horario-opts">
+      <button class="opt-btn s-teal" data-val="dia" onclick="selectOpt('horario', this)">Dia (6h – 18h)</button>
+      <button class="opt-btn s-teal" data-val="noite" onclick="selectOpt('horario', this)">Noite (18h – 6h)</button>
+    </div>
+  </div>
+
+  <button class="sim-btn" id="btn-classificar" onclick="classificar()" disabled>Classificar chamado</button>
+
+  <div id="resultado"></div>
+
+  <div id="historico-area" style="display:none">
+    <hr class="divider">
+    <div class="history-title">Chamados desta sessão</div>
+    <div id="historico-lista"></div>
+    <div class="stats-row">
+      <div class="stat-box alta"><div class="stat-num" id="cnt-alta">0</div><div class="stat-lbl">Alta</div></div>
+      <div class="stat-box media"><div class="stat-num" id="cnt-media">0</div><div class="stat-lbl">Média</div></div>
+      <div class="stat-box baixa"><div class="stat-num" id="cnt-baixa">0</div><div class="stat-lbl">Baixa</div></div>
+    </div>
+    <button class="reset-btn" onclick="resetar()">Limpar histórico</button>
+  </div>
+
+  <div class="pim-tag">UNIP · PIM I · Análise e Desenvolvimento de Sistemas · 2026</div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>
