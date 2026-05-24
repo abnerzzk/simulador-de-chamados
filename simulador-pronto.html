@@ -1,0 +1,2743 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Porto Seguro - Simulador de Chamados 24h</title>
+  <style>
+:root {
+  --porto-blue: #16558d;
+  --porto-blue-2: #2f80d1;
+  --porto-navy: #0f2742;
+  --porto-teal: #12a085;
+  --ink: #172033;
+  --muted: #6a7687;
+  --line: #d8e2ed;
+  --soft-line: #edf2f7;
+  --surface: #ffffff;
+  --surface-soft: #f7fbff;
+  --shadow: 0 34px 90px rgba(19, 55, 87, 0.22);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 34px 16px;
+  color: var(--ink);
+  background:
+    linear-gradient(135deg, rgba(22, 85, 141, 0.08) 25%, transparent 25%) 0 0 / 34px 34px,
+    linear-gradient(180deg, #fbfdff 0%, #eef7f5 48%, #edf4fb 100%);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+
+.container {
+  width: 100%;
+  max-width: 1040px;
+  overflow: hidden;
+  padding: 0 30px 30px;
+  border: 1px solid rgba(216, 226, 237, 0.95);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: var(--shadow);
+}
+
+.top-panel {
+  position: relative;
+  margin: 0 -30px 26px;
+  padding: 28px 30px 22px;
+  color: #fff;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.10) 1px, transparent 1px) 0 0 / 34px 34px,
+    linear-gradient(0deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px) 0 0 / 34px 34px,
+    linear-gradient(135deg, #0f2742 0%, #16558d 58%, #12a085 100%);
+}
+
+.top-panel::before {
+  content: "";
+  position: absolute;
+  inset: 8px 0 0 auto;
+  width: 48%;
+  min-width: 360px;
+  opacity: 0.30;
+  background:
+    radial-gradient(circle at 18% 34%, rgba(255, 255, 255, 0.95) 0 4px, transparent 5px),
+    radial-gradient(circle at 56% 60%, rgba(255, 255, 255, 0.95) 0 4px, transparent 5px),
+    radial-gradient(circle at 84% 24%, rgba(255, 255, 255, 0.95) 0 4px, transparent 5px),
+    linear-gradient(145deg, transparent 0 22%, rgba(255, 255, 255, 0.42) 22% 24%, transparent 24% 49%, rgba(255, 255, 255, 0.35) 49% 51%, transparent 51%);
+}
+
+.top-panel::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.top-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.sim-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.sim-logo {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 16px 34px rgba(3, 22, 38, 0.24);
+  backdrop-filter: blur(8px);
+}
+
+.sim-logo svg {
+  width: 28px;
+  height: 28px;
+}
+
+.sim-title {
+  max-width: 560px;
+  color: #fff;
+  font-size: 24px;
+  line-height: 1.18;
+  font-weight: 850;
+  letter-spacing: 0;
+}
+
+.sim-sub {
+  max-width: 560px;
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.status-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 8px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 850;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+}
+
+.top-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-toggle {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  font-size: 12px;
+  font-weight: 850;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.15s, transform 0.15s;
+}
+
+.theme-toggle:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+.theme-toggle span {
+  font-size: 14px;
+}
+
+.status-pill::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #56f0bf;
+  box-shadow: 0 0 0 4px rgba(86, 240, 191, 0.16);
+}
+
+.header-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.header-stat {
+  min-height: 68px;
+  padding: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(8px);
+}
+
+.header-stat-kicker {
+  display: block;
+  margin-bottom: 6px;
+  color: rgba(255, 255, 255, 0.70);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.header-stat strong {
+  display: block;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(330px, 0.82fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.form-panel {
+  min-width: 0;
+}
+
+.side-panel {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 20px;
+  padding: 14px;
+  border: 1px solid var(--soft-line);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fff, #f8fbfd);
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.05);
+}
+
+.panel-index {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--porto-navy), var(--porto-blue-2));
+  color: #fff;
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.panel-heading h2 {
+  color: #111827;
+  font-size: 17px;
+  line-height: 1.25;
+  font-weight: 850;
+  letter-spacing: 0;
+}
+
+.panel-heading p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.field-group {
+  margin-bottom: 20px;
+}
+
+.field-label {
+  position: relative;
+  display: block;
+  margin-bottom: 10px;
+  padding-left: 15px;
+  color: #405168;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.field-label::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--porto-blue-2);
+  transform: translateY(-50%);
+}
+
+.field-name .field-label::before {
+  background: var(--porto-teal);
+}
+
+.name-input {
+  width: 100%;
+  height: 52px;
+  padding: 0 17px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  outline: none;
+  color: var(--ink);
+  background: linear-gradient(180deg, #fff, #fbfdff);
+  box-shadow: 0 9px 18px rgba(15, 23, 42, 0.04);
+  font-size: 14px;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s, transform 0.15s;
+}
+
+.name-input::placeholder {
+  color: #98a3b3;
+}
+
+.name-input:focus {
+  border-color: var(--porto-blue-2);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(47, 128, 209, 0.14), 0 12px 26px rgba(15, 23, 42, 0.07);
+  transform: translateY(-1px);
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.opt-btn {
+  position: relative;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 38px 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fff, #fbfdff);
+  color: #172033;
+  box-shadow: 0 9px 18px rgba(15, 23, 42, 0.04);
+  font-size: 13px;
+  font-weight: 750;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.opt-btn::before {
+  display: none;
+}
+
+.opt-btn::after {
+  content: "";
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  width: 7px;
+  height: 12px;
+  border-right: 2px solid transparent;
+  border-bottom: 2px solid transparent;
+  transform: translateY(-58%) rotate(45deg);
+}
+
+.opt-btn:hover {
+  border-color: #b8c6d8;
+  background: #fff;
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.08);
+  transform: translateY(-2px);
+}
+
+.opt-btn:focus-visible,
+.sim-btn:focus-visible,
+.reset-btn:focus-visible {
+  outline: 3px solid rgba(47, 128, 209, 0.25);
+  outline-offset: 2px;
+}
+
+.opt-btn.selected {
+  font-weight: 850;
+  box-shadow: inset 0 0 0 1px currentColor, 0 14px 28px rgba(15, 23, 42, 0.10);
+}
+
+.opt-btn.selected::after {
+  border-color: currentColor;
+}
+
+.opt-icon {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor, #ffffff 88%);
+  color: currentColor;
+}
+
+.opt-icon::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.icon-warning {
+  --icon: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 3 22 20H2L12 3Zm-1 6v5h2V9h-2Zm0 7v2h2v-2h-2Z'/%3E%3C/svg%3E");
+}
+
+.icon-tow {
+  --icon: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 14h11l3 3h2v3h-2a3 3 0 0 1-6 0H8a3 3 0 0 1-6 0H1v-8h3V8h7l3 4h2v2H4Zm2-4v2h5l-2-2H6Zm-1 9a1 1 0 1 0 2 0 1 1 0 0 0-2 0Zm10 0a1 1 0 1 0 2 0 1 1 0 0 0-2 0ZM18 4h2v6h-2V4Zm-3 0h5v2h-5V4Z'/%3E%3C/svg%3E");
+}
+
+.icon-fuel {
+  --icon: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5 3h10v18H4v-1h1V3Zm2 2v5h6V5H7Zm12 2 2 2v9a3 3 0 0 1-6 0v-5h2v5a1 1 0 1 0 2 0v-8l-2-2 2-1Z'/%3E%3C/svg%3E");
+}
+
+.icon-key {
+  --icon: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M8 14a5 5 0 1 1 4.58-7H23v4h-3v3h-3v3h-4.42A5 5 0 0 1 8 14Zm0-3a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z'/%3E%3C/svg%3E");
+}
+
+.icon-wheel {
+  --icon: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm0 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm-1-3h2v3h-2V6Zm0 9h2v3h-2v-3ZM6 11h3v2H6v-2Zm9 0h3v2h-3v-2Z'/%3E%3C/svg%3E");
+}
+
+.icon-wrench {
+  --icon: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M22 6.5a6.5 6.5 0 0 1-8.4 6.2L6.8 19.5a3 3 0 1 1-2.3-2.3l6.8-6.8A6.5 6.5 0 0 1 17.5 2l-3.2 3.2 4.5 4.5L22 6.5Z'/%3E%3C/svg%3E");
+}
+
+.icon-road {
+  --icon: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M8 3h8l5 18h-7l-1-4h-2l-1 4H3L8 3Zm3 2-1.4 6H11V8h2v3h1.4L13 5h-2Zm0 8v2h2v-2h-2Z'/%3E%3C/svg%3E");
+}
+
+.icon-garage {
+  --icon: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3 10 12 3l9 7v11h-4v-7H7v7H3V10Zm6 6h6v2H9v-2Zm0-4h6v2H9v-2Z'/%3E%3C/svg%3E");
+}
+
+.icon-home {
+  --icon: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 11 12 3l10 8-2 2-1-1v9h-5v-6h-4v6H5v-9l-1 1-2-2Z'/%3E%3C/svg%3E");
+}
+
+.icon-parking {
+  --icon: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 3h8a6 6 0 1 1 0 12h-3v6H6V3Zm5 4v4h3a2 2 0 1 0 0-4h-3Z'/%3E%3C/svg%3E");
+}
+
+.icon-sun {
+  --icon: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 1h2v4h-2V1Zm0 18h2v4h-2v-4ZM1 11h4v2H1v-2Zm18 0h4v2h-4v-2ZM4.2 2.8l2.9 2.9-1.4 1.4-2.9-2.9 1.4-1.4Zm14.1 14.1 2.9 2.9-1.4 1.4-2.9-2.9 1.4-1.4Zm1.5-14.1 1.4 1.4-2.9 2.9-1.4-1.4 2.9-2.9ZM5.7 16.9l1.4 1.4-2.9 2.9-1.4-1.4 2.9-2.9ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z'/%3E%3C/svg%3E");
+}
+
+.icon-moon {
+  --icon: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M21 15.5A9 9 0 0 1 8.5 3a7 7 0 1 0 9.5 9.5 8.9 8.9 0 0 1 3 3Z'/%3E%3C/svg%3E");
+}
+
+.opt-btn.selected.s-blue {
+  border-color: #2f80d1;
+  background: #e7f2fd;
+  color: #12508b;
+}
+
+.opt-btn.s-blue::before {
+  background: #2f80d1;
+}
+
+.opt-btn.selected.s-amber {
+  border-color: #c47a13;
+  background: #fff0d8;
+  color: #704003;
+}
+
+.opt-btn.s-amber::before {
+  background: #d4911f;
+}
+
+.opt-btn.selected.s-teal {
+  border-color: #10806a;
+  background: #e1f7f0;
+  color: #075b4a;
+}
+
+.opt-btn.s-teal::before {
+  background: #12a085;
+}
+
+.sim-btn {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 8px;
+  padding: 14px 16px;
+  border: none;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--porto-navy), #1f6eaf 55%, var(--porto-teal));
+  color: #fff;
+  box-shadow: 0 18px 32px rgba(31, 78, 121, 0.30);
+  font-size: 14px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.sim-btn:hover:not(:disabled) {
+  box-shadow: 0 20px 36px rgba(31, 78, 121, 0.34);
+  transform: translateY(-2px);
+}
+
+.sim-btn:disabled {
+  background: #b9c8d8;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.form-hint {
+  margin-top: 10px;
+  color: #7c8796;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.form-hint.ready {
+  color: #08735f;
+  font-weight: 800;
+}
+
+.secondary-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.ghost-btn {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: #405168;
+  box-shadow: 0 8px 16px rgba(15, 23, 42, 0.04);
+  font-size: 13px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s, opacity 0.15s;
+}
+
+.ghost-btn:hover:not(:disabled) {
+  border-color: #b8c6d8;
+  background: #f7fbff;
+  transform: translateY(-1px);
+}
+
+.ghost-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.progress-card,
+.priority-card,
+.summary-card,
+.dispatch-card,
+.decision-card,
+.empty-result,
+.result-card {
+  border: 1px solid var(--soft-line);
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fff, #f8fbfd);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.06);
+}
+
+.progress-card {
+  padding: 16px;
+}
+
+.progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.progress-head span {
+  color: #405168;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.progress-head strong {
+  color: var(--porto-blue);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.progress-track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e7edf4;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--porto-blue-2), var(--porto-teal));
+  transition: width 0.2s ease;
+}
+
+.step-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.step-item {
+  position: relative;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  padding: 8px 10px 8px 28px;
+  border: 1px solid #e7edf4;
+  border-radius: 12px;
+  background: #fff;
+  color: #7c8796;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.step-item::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #c5d0dc;
+  transform: translateY(-50%);
+}
+
+.step-item.done {
+  border-color: #cdeee5;
+  background: #effbf7;
+  color: #075b4a;
+}
+
+.step-item.done::before {
+  background: var(--porto-teal);
+  box-shadow: 0 0 0 4px rgba(18, 160, 133, 0.14);
+}
+
+.priority-card {
+  --risk-color: var(--porto-blue-2);
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 16px;
+  background:
+    radial-gradient(circle at 42px 42px, rgba(47, 128, 209, 0.13), transparent 46%),
+    linear-gradient(180deg, #fff, #f8fbfd);
+}
+
+.priority-card.risk-alta {
+  --risk-color: #e24b4a;
+}
+
+.priority-card.risk-media {
+  --risk-color: #5b55bf;
+}
+
+.priority-card.risk-baixa {
+  --risk-color: #10806a;
+}
+
+.risk-dial {
+  width: 86px;
+  height: 86px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  border: 8px solid color-mix(in srgb, var(--risk-color), #ffffff 70%);
+  border-top-color: var(--risk-color);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--risk-color);
+  box-shadow: inset 0 2px 8px rgba(15, 23, 42, 0.06), 0 10px 18px rgba(15, 23, 42, 0.06);
+}
+
+.risk-dial span {
+  display: block;
+  font-size: 25px;
+  line-height: 1;
+  font-weight: 900;
+}
+
+.risk-dial small {
+  margin-top: 3px;
+  color: #7c8796;
+  font-size: 10px;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.priority-kicker {
+  display: inline-flex;
+  margin-bottom: 6px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--risk-color), #ffffff 86%);
+  color: var(--risk-color);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.priority-copy strong {
+  display: block;
+  color: #111827;
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 900;
+}
+
+.priority-copy p {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.summary-card {
+  padding: 16px;
+}
+
+.summary-title {
+  margin-bottom: 12px;
+  color: #405168;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #edf2f7;
+}
+
+.summary-row span {
+  color: #7c8796;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.summary-row strong {
+  min-width: 0;
+  color: #172033;
+  font-size: 12px;
+  font-weight: 850;
+  text-align: right;
+}
+
+.dispatch-card {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.dispatch-item {
+  min-height: 72px;
+  padding: 14px 12px;
+  border-right: 1px solid #edf2f7;
+  background: linear-gradient(180deg, #fff, #f8fbfd);
+}
+
+.dispatch-item:last-child {
+  border-right: none;
+}
+
+.dispatch-item span {
+  display: block;
+  color: #7c8796;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.dispatch-item strong {
+  display: block;
+  margin-top: 7px;
+  color: #172033;
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 900;
+}
+
+.decision-card {
+  padding: 16px;
+}
+
+.decision-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 13px;
+}
+
+.decision-icon {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--porto-blue-2), var(--porto-teal));
+  color: #fff;
+  box-shadow: 0 10px 18px rgba(18, 160, 133, 0.22);
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.decision-head strong {
+  display: block;
+  color: #172033;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.decision-head p {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.decision-list {
+  display: grid;
+  gap: 8px;
+}
+
+.decision-item {
+  position: relative;
+  padding: 10px 11px 10px 32px;
+  border: 1px solid #e8edf4;
+  border-radius: 13px;
+  background: #fff;
+  color: #405168;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 750;
+}
+
+.decision-item::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 14px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--porto-blue-2);
+  box-shadow: 0 0 0 4px rgba(47, 128, 209, 0.12);
+}
+
+.decision-item.good::before {
+  background: #10806a;
+  box-shadow: 0 0 0 4px rgba(16, 128, 106, 0.12);
+}
+
+.decision-item.warn::before {
+  background: #c47a13;
+  box-shadow: 0 0 0 4px rgba(196, 122, 19, 0.12);
+}
+
+.decision-item.danger::before {
+  background: #e24b4a;
+  box-shadow: 0 0 0 4px rgba(226, 75, 74, 0.12);
+}
+
+.decision-item.muted {
+  color: #7c8796;
+}
+
+.empty-result {
+  padding: 18px;
+}
+
+.empty-kicker {
+  display: inline-flex;
+  margin-bottom: 9px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #eef7ff;
+  color: #12508b;
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.empty-result strong {
+  display: block;
+  color: #111827;
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.empty-result p {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.result-card {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  border-color: currentColor;
+  animation: fadein 0.28s ease;
+}
+
+.result-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 7px;
+  background: currentColor;
+}
+
+.result-card::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  right: 0;
+  top: 74px;
+  border-top: 1px dashed rgba(15, 23, 42, 0.16);
+}
+
+.ticket-pop {
+  animation: ticketIn 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes fadein {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ticketIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.result-card.alta {
+  --priority-color: #e24b4a;
+  background: linear-gradient(180deg, #fff7f7, #fff0f0);
+  color: #e24b4a;
+}
+
+.result-card.media {
+  --priority-color: #5b55bf;
+  background: linear-gradient(180deg, #f8f7ff, #f1f0ff);
+  color: #5b55bf;
+}
+
+.result-card.baixa {
+  --priority-color: #10806a;
+  background: linear-gradient(180deg, #f3fffb, #e9f8f3);
+  color: #10806a;
+}
+
+.ticket-top {
+  min-height: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px 18px 15px 24px;
+  background: rgba(255, 255, 255, 0.50);
+}
+
+.ticket-label {
+  display: block;
+  margin-bottom: 4px;
+  color: #7c8796;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.ticket-top strong {
+  display: block;
+  color: #111827;
+  font-size: 16px;
+  line-height: 1.2;
+  font-weight: 900;
+}
+
+.ticket-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 76px;
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--priority-color);
+  color: #fff;
+  box-shadow: 0 10px 18px color-mix(in srgb, var(--priority-color), transparent 76%);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.ticket-body {
+  padding: 17px 18px 0 24px;
+}
+
+.result-client {
+  color: #111827;
+  font-size: 18px;
+  font-weight: 850;
+}
+
+.result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.result-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #405168;
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.result-detail {
+  margin-top: 5px;
+  color: #5b6678;
+  font-size: 12px;
+}
+
+.result-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  margin: 12px 0;
+  padding: 6px 18px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.alta .result-badge {
+  background: #e24b4a;
+}
+
+.media .result-badge {
+  background: #5b55bf;
+}
+
+.baixa .result-badge {
+  background: #10806a;
+}
+
+.result-reason {
+  margin-top: 12px;
+  color: #374151;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.result-plan {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 18px 0 24px;
+}
+
+.result-plan-item {
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.result-plan-item span {
+  display: block;
+  color: #7c8796;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.result-plan-item strong {
+  display: block;
+  margin-top: 5px;
+  color: #172033;
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 900;
+}
+
+.action-list {
+  display: grid;
+  gap: 8px;
+  margin: 14px 18px 18px 24px;
+}
+
+.action-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.68);
+  color: #374151;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 800;
+}
+
+.action-item span {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--priority-color);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.history-area {
+  display: none;
+}
+
+.divider {
+  margin: 8px 0 16px;
+  border: none;
+  border-top: 1px solid #e9eef5;
+}
+
+.history-title {
+  margin-bottom: 12px;
+  color: #7c8796;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.history-head {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.filter-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.filter-btn {
+  min-height: 32px;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: #697789;
+  font-size: 11px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.filter-btn.active {
+  border-color: #2f80d1;
+  background: #e7f2fd;
+  color: #12508b;
+}
+
+.priority-chart {
+  display: grid;
+  gap: 9px;
+  margin-bottom: 14px;
+}
+
+.chart-track {
+  height: 12px;
+  display: flex;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e7edf4;
+}
+
+.chart-segment {
+  width: 0%;
+  min-width: 0;
+  transition: width 0.25s ease;
+}
+
+.chart-segment.alta,
+.chart-legend i.alta {
+  background: #e24b4a;
+}
+
+.chart-segment.media,
+.chart-legend i.media {
+  background: #5b55bf;
+}
+
+.chart-segment.baixa,
+.chart-legend i.baixa {
+  background: #10806a;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: #7c8796;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.chart-legend i {
+  width: 8px;
+  height: 8px;
+  display: inline-block;
+  border-radius: 50%;
+}
+
+#historico-lista {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding-left: 14px;
+}
+
+#historico-lista::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  border-radius: 999px;
+  background: #dce7f2;
+}
+
+.hist-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #eef2f6;
+  border-radius: 15px;
+  background: #fbfdff;
+  box-shadow: 0 8px 16px rgba(15, 23, 42, 0.04);
+  color: #263244;
+  font-size: 13px;
+}
+
+.hist-empty {
+  padding: 12px;
+  border: 1px dashed #cfd9e5;
+  border-radius: 14px;
+  background: #fbfdff;
+  color: #7c8796;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.hist-item::before {
+  content: "";
+  position: absolute;
+  left: -17px;
+  top: 18px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--porto-blue-2);
+  box-shadow: 0 0 0 3px rgba(47, 128, 209, 0.15);
+}
+
+.hist-item:first-child {
+  border-color: #d5e9fb;
+  background: #f7fbff;
+}
+
+.hist-name {
+  font-weight: 800;
+}
+
+.hist-detail {
+  margin-top: 2px;
+  color: #7c8796;
+  font-size: 12px;
+}
+
+.hist-side {
+  display: grid;
+  gap: 7px;
+  justify-items: end;
+  flex-shrink: 0;
+}
+
+.hist-badge {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.hist-badge.alta {
+  background: #fddcdc;
+  color: #a32d2d;
+}
+
+.hist-badge.media {
+  background: #eeedfe;
+  color: #3c3489;
+}
+
+.hist-badge.baixa {
+  background: #ddf5ed;
+  color: #075b4a;
+}
+
+.hist-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.hist-actions button {
+  min-height: 26px;
+  padding: 5px 8px;
+  border: 1px solid #dbe3ec;
+  border-radius: 999px;
+  background: #fff;
+  color: #697789;
+  font-size: 10px;
+  font-weight: 850;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.hist-actions button:hover {
+  border-color: #b8c6d8;
+  background: #f7fbff;
+  color: #172033;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.stat-box {
+  padding: 14px 8px;
+  border: 1px solid #e8edf4;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fff, #f8fbfd);
+  box-shadow: 0 8px 16px rgba(15, 23, 42, 0.04);
+  text-align: center;
+}
+
+.stat-num {
+  font-size: 27px;
+  font-weight: 900;
+}
+
+.stat-lbl {
+  margin-top: 2px;
+  color: #7c8796;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.stat-box.alta .stat-num {
+  color: #a32d2d;
+}
+
+.stat-box.media .stat-num {
+  color: #3c3489;
+}
+
+.stat-box.baixa .stat-num {
+  color: #075b4a;
+}
+
+.reset-btn {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: #697789;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+.reset-btn:hover {
+  border-color: #c8d4e2;
+  background: #f7faff;
+  transform: translateY(-1px);
+}
+
+.pim-tag {
+  margin-top: 24px;
+  color: #a3adbb;
+  font-size: 11px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 10;
+  max-width: min(320px, calc(100vw - 36px));
+  padding: 13px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0f2742, #16558d);
+  color: #fff;
+  box-shadow: 0 18px 36px rgba(15, 39, 66, 0.24);
+  font-size: 13px;
+  font-weight: 850;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 860px) {
+  .container {
+    max-width: 560px;
+  }
+
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  body {
+    padding: 14px 10px;
+  }
+
+  .container {
+    padding: 0 18px 22px;
+    border-radius: 20px;
+  }
+
+  .top-panel {
+    margin: 0 -18px 22px;
+    padding: 22px 18px 18px;
+  }
+
+  .sim-header {
+    display: grid;
+    gap: 14px;
+  }
+
+  .top-actions {
+    justify-content: space-between;
+  }
+
+  .sim-logo {
+    width: 48px;
+    height: 48px;
+  }
+
+  .sim-title {
+    font-size: 18px;
+  }
+
+  .header-stats,
+  .options-grid,
+  .step-list,
+  .secondary-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hist-item {
+    align-items: flex-start;
+  }
+
+  .hist-side {
+    justify-items: start;
+  }
+
+  .dispatch-card,
+  .result-plan {
+    grid-template-columns: 1fr;
+  }
+
+  .dispatch-item {
+    border-right: none;
+    border-bottom: 1px solid #edf2f7;
+  }
+
+  .dispatch-item:last-child {
+    border-bottom: none;
+  }
+
+  .header-stat {
+    min-height: auto;
+  }
+
+  .panel-heading {
+    align-items: flex-start;
+  }
+}
+
+body.dark-theme {
+  --ink: #e8eef7;
+  --muted: #9aa8bb;
+  --line: #314258;
+  --soft-line: #25364b;
+  background:
+    linear-gradient(135deg, rgba(47, 128, 209, 0.10) 25%, transparent 25%) 0 0 / 34px 34px,
+    linear-gradient(180deg, #08111f 0%, #0e1b2e 52%, #101b2b 100%);
+  color: var(--ink);
+}
+
+body.dark-theme .container {
+  border-color: #26374d;
+  background: rgba(14, 27, 46, 0.96);
+  box-shadow: 0 34px 90px rgba(0, 0, 0, 0.34);
+}
+
+body.dark-theme .panel-heading,
+body.dark-theme .progress-card,
+body.dark-theme .priority-card,
+body.dark-theme .summary-card,
+body.dark-theme .dispatch-card,
+body.dark-theme .decision-card,
+body.dark-theme .empty-result,
+body.dark-theme .result-card,
+body.dark-theme .stat-box,
+body.dark-theme .hist-item {
+  border-color: #26374d;
+  background: linear-gradient(180deg, #122238, #0e1c30);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.18);
+}
+
+body.dark-theme .panel-heading h2,
+body.dark-theme .progress-head span,
+body.dark-theme .summary-title,
+body.dark-theme .decision-head strong,
+body.dark-theme .empty-result strong,
+body.dark-theme .result-client,
+body.dark-theme .ticket-top strong,
+body.dark-theme .result-plan-item strong,
+body.dark-theme .dispatch-item strong,
+body.dark-theme .summary-row strong,
+body.dark-theme .priority-copy strong,
+body.dark-theme .hist-name {
+  color: #f4f7fb;
+}
+
+body.dark-theme .panel-heading p,
+body.dark-theme .field-label,
+body.dark-theme .summary-row span,
+body.dark-theme .decision-head p,
+body.dark-theme .empty-result p,
+body.dark-theme .result-detail,
+body.dark-theme .result-reason,
+body.dark-theme .action-item,
+body.dark-theme .form-hint,
+body.dark-theme .hist-detail,
+body.dark-theme .pim-tag {
+  color: #9aa8bb;
+}
+
+body.dark-theme .name-input,
+body.dark-theme .opt-btn,
+body.dark-theme .ghost-btn,
+body.dark-theme .step-item,
+body.dark-theme .decision-item,
+body.dark-theme .result-plan-item,
+body.dark-theme .action-item,
+body.dark-theme .filter-btn,
+body.dark-theme .hist-actions button,
+body.dark-theme .hist-empty {
+  border-color: #314258;
+  background: #101f34;
+  color: #e8eef7;
+  box-shadow: 0 9px 18px rgba(0, 0, 0, 0.16);
+}
+
+body.dark-theme .name-input::placeholder {
+  color: #718299;
+}
+
+body.dark-theme .name-input:focus {
+  background: #13243b;
+}
+
+body.dark-theme .progress-track,
+body.dark-theme #historico-lista::before,
+body.dark-theme .chart-track {
+  background: #26374d;
+}
+
+body.dark-theme .filter-btn.active {
+  border-color: #2f80d1;
+  background: #102d49;
+  color: #94cdfb;
+}
+
+body.dark-theme .dispatch-item,
+body.dark-theme .ticket-top {
+  border-color: #26374d;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+body.dark-theme .step-item.done {
+  border-color: #1c705f;
+  background: #102f2a;
+}
+
+body.dark-theme .empty-kicker {
+  background: #102d49;
+  color: #94cdfb;
+}
+
+body.dark-theme .result-card::after,
+body.dark-theme .divider {
+  border-color: #304158;
+}
+
+</style>
+  
+</head>
+
+<body>
+  <main class="container" aria-labelledby="titulo-simulador">
+    <header class="top-panel">
+      <div class="sim-header">
+        <div class="brand-block">
+          <div class="sim-logo" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none">
+              <path d="M10 2L3 6v5c0 4 3.5 7 7 8 3.5-1 7-4 7-8V6L10 2z" fill="white" fill-opacity="0.95" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="sim-title" id="titulo-simulador">Porto Seguro - Assistência 24h</h1>
+            <p class="sim-sub">Simulador de classificação de chamados · PIM I 2026</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="theme-toggle" id="btn-theme" type="button" aria-label="Alternar tema">
+            <span aria-hidden="true">◐</span>
+            <strong>Tema</strong>
+          </button>
+          <span class="status-pill">Online 24h</span>
+        </div>
+      </div>
+
+      <div class="header-stats" aria-label="Informações do simulador">
+        <div class="header-stat">
+          <span class="header-stat-kicker">Fluxo</span>
+          <strong>Triagem</strong>
+        </div>
+        <div class="header-stat">
+          <span class="header-stat-kicker">Chamados</span>
+          <strong id="total-chamados">0</strong>
+        </div>
+        <div class="header-stat">
+          <span class="header-stat-kicker">Projeto</span>
+          <strong>ADS 2026</strong>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace-grid">
+      <section class="form-panel" aria-label="Dados do chamado">
+        <div class="panel-heading">
+          <span class="panel-index">01</span>
+          <div>
+            <h2>Dados do chamado</h2>
+            <p>Informe os dados para calcular a prioridade do atendimento.</p>
+          </div>
+        </div>
+
+        <section class="field-group field-name">
+          <label class="field-label" for="cliente">Nome do cliente</label>
+          <input class="name-input" type="text" id="cliente" placeholder="Ex: João Silva" autocomplete="name">
+        </section>
+
+        <section class="field-group">
+          <span class="field-label">Tipo de serviço</span>
+          <div class="options-grid" id="servico-opts">
+            <button class="opt-btn s-blue" type="button" data-field="servico" data-val="acidente">
+              <span class="opt-icon icon-warning" aria-hidden="true"></span>
+              <span>Acidente</span>
+            </button>
+            <button class="opt-btn s-blue" type="button" data-field="servico" data-val="guincho">
+              <span class="opt-icon icon-tow" aria-hidden="true"></span>
+              <span>Guincho</span>
+            </button>
+            <button class="opt-btn s-blue" type="button" data-field="servico" data-val="pane seca">
+              <span class="opt-icon icon-fuel" aria-hidden="true"></span>
+              <span>Pane seca</span>
+            </button>
+            <button class="opt-btn s-blue" type="button" data-field="servico" data-val="chaveiro">
+              <span class="opt-icon icon-key" aria-hidden="true"></span>
+              <span>Chaveiro</span>
+            </button>
+            <button class="opt-btn s-blue" type="button" data-field="servico" data-val="troca de pneu">
+              <span class="opt-icon icon-wheel" aria-hidden="true"></span>
+              <span>Troca de pneu</span>
+            </button>
+            <button class="opt-btn s-blue" type="button" data-field="servico" data-val="socorro mecanico">
+              <span class="opt-icon icon-wrench" aria-hidden="true"></span>
+              <span>Socorro mecânico</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="field-group">
+          <span class="field-label">Local</span>
+          <div class="options-grid" id="local-opts">
+            <button class="opt-btn s-amber" type="button" data-field="local" data-val="via publica">
+              <span class="opt-icon icon-road" aria-hidden="true"></span>
+              <span>Via pública</span>
+            </button>
+            <button class="opt-btn s-amber" type="button" data-field="local" data-val="garagem">
+              <span class="opt-icon icon-garage" aria-hidden="true"></span>
+              <span>Garagem</span>
+            </button>
+            <button class="opt-btn s-amber" type="button" data-field="local" data-val="residencia">
+              <span class="opt-icon icon-home" aria-hidden="true"></span>
+              <span>Residência</span>
+            </button>
+            <button class="opt-btn s-amber" type="button" data-field="local" data-val="estacionamento">
+              <span class="opt-icon icon-parking" aria-hidden="true"></span>
+              <span>Estacionamento</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="field-group">
+          <span class="field-label">Horário</span>
+          <div class="options-grid compact-grid" id="horario-opts">
+            <button class="opt-btn s-teal" type="button" data-field="horario" data-val="dia">
+              <span class="opt-icon icon-sun" aria-hidden="true"></span>
+              <span>Dia (6h - 18h)</span>
+            </button>
+            <button class="opt-btn s-teal" type="button" data-field="horario" data-val="noite">
+              <span class="opt-icon icon-moon" aria-hidden="true"></span>
+              <span>Noite (18h - 6h)</span>
+            </button>
+          </div>
+        </section>
+
+        <button class="sim-btn" id="btn-classificar" type="button" disabled>Classificar chamado</button>
+        <p class="form-hint" id="form-hint">Preencha cliente, serviço, local e horário para classificar.</p>
+
+        <div class="secondary-actions">
+          <button class="ghost-btn" id="btn-novo" type="button">Novo chamado</button>
+          <button class="ghost-btn" id="btn-exportar" type="button" disabled>Exportar relatório</button>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Painel da triagem">
+        <section class="progress-card">
+          <div class="progress-head">
+            <span>Preenchimento</span>
+            <strong id="progress-value">0%</strong>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="step-list">
+            <div class="step-item" id="step-cliente"><span>Cliente</span></div>
+            <div class="step-item" id="step-servico"><span>Serviço</span></div>
+            <div class="step-item" id="step-local"><span>Local</span></div>
+            <div class="step-item" id="step-horario"><span>Horário</span></div>
+          </div>
+        </section>
+
+        <section class="priority-card" id="priority-card">
+          <div class="risk-dial" aria-hidden="true">
+            <span id="risk-score">0</span>
+            <small>risco</small>
+          </div>
+          <div class="priority-copy">
+            <span class="priority-kicker">Prévia operacional</span>
+            <strong id="risk-title">Aguardando dados</strong>
+            <p id="risk-text">A classificação será estimada conforme as opções forem selecionadas.</p>
+          </div>
+        </section>
+
+        <section class="summary-card">
+          <div class="summary-title">Resumo da triagem</div>
+          <div class="summary-row">
+            <span>Cliente</span>
+            <strong id="sum-cliente">Aguardando</strong>
+          </div>
+          <div class="summary-row">
+            <span>Serviço</span>
+            <strong id="sum-servico">Não selecionado</strong>
+          </div>
+          <div class="summary-row">
+            <span>Local</span>
+            <strong id="sum-local">Não selecionado</strong>
+          </div>
+          <div class="summary-row">
+            <span>Horário</span>
+            <strong id="sum-horario">Não selecionado</strong>
+          </div>
+        </section>
+
+        <section class="dispatch-card">
+          <div class="dispatch-item">
+            <span>Tempo estimado</span>
+            <strong id="dispatch-time">--</strong>
+          </div>
+          <div class="dispatch-item">
+            <span>Equipe indicada</span>
+            <strong id="dispatch-team">--</strong>
+          </div>
+          <div class="dispatch-item">
+            <span>Canal</span>
+            <strong id="dispatch-channel">Central 24h</strong>
+          </div>
+        </section>
+
+        <section class="decision-card">
+          <div class="decision-head">
+            <span class="decision-icon" aria-hidden="true">✓</span>
+            <div>
+              <strong>Linha de decisão</strong>
+              <p>Regras analisadas pelo simulador</p>
+            </div>
+          </div>
+          <div class="decision-list" id="decision-list">
+            <div class="decision-item muted">Aguardando dados do chamado.</div>
+          </div>
+        </section>
+
+        <div id="resultado" aria-live="polite">
+          <div class="empty-result">
+            <span class="empty-kicker">Resultado</span>
+            <strong>Aguardando classificação</strong>
+            <p>A prioridade aparecerá aqui quando o chamado estiver completo.</p>
+          </div>
+        </div>
+
+        <section id="historico-area" class="history-area">
+          <hr class="divider">
+          <div class="history-head">
+            <div class="history-title">Chamados desta sessão</div>
+            <div class="filter-tabs" aria-label="Filtrar histórico">
+              <button class="filter-btn active" type="button" data-filter="todos">Todos</button>
+              <button class="filter-btn" type="button" data-filter="alta">Alta</button>
+              <button class="filter-btn" type="button" data-filter="media">Média</button>
+              <button class="filter-btn" type="button" data-filter="baixa">Baixa</button>
+            </div>
+          </div>
+          <div class="priority-chart" aria-label="Gráfico de prioridades">
+            <div class="chart-track">
+              <span class="chart-segment alta" id="chart-alta"></span>
+              <span class="chart-segment media" id="chart-media"></span>
+              <span class="chart-segment baixa" id="chart-baixa"></span>
+            </div>
+            <div class="chart-legend">
+              <span><i class="alta"></i>Alta</span>
+              <span><i class="media"></i>Média</span>
+              <span><i class="baixa"></i>Baixa</span>
+            </div>
+          </div>
+          <div id="historico-lista"></div>
+
+          <div class="stats-row">
+            <div class="stat-box alta">
+              <div class="stat-num" id="cnt-alta">0</div>
+              <div class="stat-lbl">Alta</div>
+            </div>
+            <div class="stat-box media">
+              <div class="stat-num" id="cnt-media">0</div>
+              <div class="stat-lbl">Média</div>
+            </div>
+            <div class="stat-box baixa">
+              <div class="stat-num" id="cnt-baixa">0</div>
+              <div class="stat-lbl">Baixa</div>
+            </div>
+          </div>
+
+          <button class="reset-btn" id="btn-resetar" type="button">Limpar histórico</button>
+        </section>
+      </aside>
+    </div>
+
+    <p class="pim-tag">UNIP · PIM I · Análise e Desenvolvimento de Sistemas · 2026</p>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Chamado classificado com sucesso</div>
+<script>
+var sel = {
+  servico: null,
+  local: null,
+  horario: null
+};
+
+var historico = [];
+var STORAGE_KEY = "porto_simulador_historico";
+var THEME_KEY = "porto_simulador_tema";
+var filtroHistorico = "todos";
+var editIndex = null;
+var riskAnimationFrame = null;
+var currentRiskScore = 0;
+
+var labelsPrioridade = {
+  alta: "ALTA",
+  media: "MÉDIA",
+  baixa: "BAIXA"
+};
+
+var labelsServico = {
+  acidente: "Acidente",
+  guincho: "Guincho",
+  "pane seca": "Pane seca",
+  chaveiro: "Chaveiro",
+  "troca de pneu": "Troca de pneu",
+  "socorro mecanico": "Socorro mecânico"
+};
+
+var labelsLocal = {
+  "via publica": "Via pública",
+  garagem: "Garagem",
+  residencia: "Residência",
+  estacionamento: "Estacionamento"
+};
+
+var labelsHorario = {
+  dia: "Dia",
+  noite: "Noite"
+};
+
+document.addEventListener("DOMContentLoaded", function() {
+  carregarTema();
+  carregarHistorico();
+
+  document.getElementById("cliente").addEventListener("input", checkReady);
+  document.getElementById("btn-classificar").addEventListener("click", classificar);
+  document.getElementById("btn-resetar").addEventListener("click", resetar);
+  document.getElementById("btn-novo").addEventListener("click", novoChamado);
+  document.getElementById("btn-exportar").addEventListener("click", exportarRelatorio);
+  document.getElementById("btn-theme").addEventListener("click", alternarTema);
+  document.getElementById("historico-lista").addEventListener("click", acaoHistorico);
+
+  document.querySelectorAll(".filter-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      setFiltroHistorico(btn.dataset.filter);
+    });
+  });
+
+  document.querySelectorAll(".opt-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      selectOpt(btn.dataset.field, btn);
+    });
+  });
+
+  mostrarPlaceholderResultado();
+  atualizarHistorico();
+  atualizarPainel();
+});
+
+function selectOpt(field, btn) {
+  btn.parentElement.querySelectorAll(".opt-btn").forEach(function(b) {
+    b.classList.remove("selected");
+  });
+
+  btn.classList.add("selected");
+  sel[field] = btn.dataset.val;
+  checkReady();
+}
+
+function checkReady() {
+  var nome = document.getElementById("cliente").value.trim();
+  var pronto = !!(nome && sel.servico && sel.local && sel.horario);
+
+  document.getElementById("btn-classificar").disabled = !pronto;
+  atualizarMensagemFormulario(nome, pronto);
+  atualizarPainel();
+}
+
+function atualizarMensagemFormulario(nome, pronto) {
+  var hint = document.getElementById("form-hint");
+  var faltando = [];
+
+  if (!nome) faltando.push("cliente");
+  if (!sel.servico) faltando.push("serviço");
+  if (!sel.local) faltando.push("local");
+  if (!sel.horario) faltando.push("horário");
+
+  hint.classList.toggle("ready", pronto);
+  hint.textContent = pronto
+    ? "Tudo pronto para classificar o chamado."
+    : "Falta preencher: " + faltando.join(", ") + ".";
+}
+
+function atualizarPainel() {
+  var nome = document.getElementById("cliente").value.trim();
+  var preenchidos = [nome, sel.servico, sel.local, sel.horario].filter(Boolean).length;
+  var porcentagem = preenchidos * 25;
+  var analise = obterAnalise(sel.servico, sel.local, sel.horario);
+  var plano = preenchidos === 0 ? { tempo: "--", equipe: "--", canal: "Central 24h" } : obterPlano(analise.prioridade);
+
+  document.getElementById("progress-value").textContent = porcentagem + "%";
+  document.getElementById("progress-fill").style.width = porcentagem + "%";
+
+  atualizarStep("step-cliente", !!nome);
+  atualizarStep("step-servico", !!sel.servico);
+  atualizarStep("step-local", !!sel.local);
+  atualizarStep("step-horario", !!sel.horario);
+
+  document.getElementById("sum-cliente").textContent = nome || "Aguardando";
+  document.getElementById("sum-servico").textContent = sel.servico ? labelsServico[sel.servico] : "Não selecionado";
+  document.getElementById("sum-local").textContent = sel.local ? labelsLocal[sel.local] : "Não selecionado";
+  document.getElementById("sum-horario").textContent = sel.horario ? labelsHorario[sel.horario] : "Não selecionado";
+
+  atualizarRisco(analise);
+  document.getElementById("dispatch-time").textContent = plano.tempo;
+  document.getElementById("dispatch-team").textContent = plano.equipe;
+  document.getElementById("dispatch-channel").textContent = plano.canal;
+  atualizarLinhaDecisao(analise);
+}
+
+function atualizarStep(id, pronto) {
+  document.getElementById(id).classList.toggle("done", pronto);
+}
+
+function atualizarRisco(analise) {
+  var card = document.getElementById("priority-card");
+
+  card.classList.remove("risk-alta", "risk-media", "risk-baixa");
+  card.classList.add("risk-" + analise.prioridade);
+
+  animarRisco(analise.pontos);
+  document.getElementById("risk-title").textContent = analise.titulo;
+  document.getElementById("risk-text").textContent = analise.texto;
+}
+
+function animarRisco(destino) {
+  var el = document.getElementById("risk-score");
+  var inicio = currentRiskScore;
+  var inicioTempo = performance.now();
+  var duracao = 420;
+
+  window.cancelAnimationFrame(riskAnimationFrame);
+
+  function tick(agora) {
+    var progresso = Math.min((agora - inicioTempo) / duracao, 1);
+    var suavizado = 1 - Math.pow(1 - progresso, 3);
+    var valor = Math.round(inicio + (destino - inicio) * suavizado);
+
+    el.textContent = valor;
+
+    if (progresso < 1) {
+      riskAnimationFrame = window.requestAnimationFrame(tick);
+    } else {
+      currentRiskScore = destino;
+    }
+  }
+
+  riskAnimationFrame = window.requestAnimationFrame(tick);
+}
+
+function classificar() {
+  var nome = document.getElementById("cliente").value.trim();
+  var s = sel.servico;
+  var l = sel.local;
+  var h = sel.horario;
+  var prioridade;
+  var motivo;
+
+  if (s === "acidente" || (l === "via publica" && h === "noite")) {
+    prioridade = "alta";
+    motivo = s === "acidente"
+      ? "Acidente de trânsito exige atendimento imediato pela equipe de campo."
+      : "Serviço em via pública durante a noite representa risco elevado ao cliente.";
+  } else if ((s === "guincho" || s === "pane seca") && l === "via publica") {
+    prioridade = "media";
+    motivo = "Veículo parado em via pública durante o dia requer atendimento em tempo razoável.";
+  } else {
+    prioridade = "baixa";
+    motivo = "Situação em local seguro - atendimento pode seguir o fluxo padrão.";
+  }
+
+  var chamado = {
+    protocolo: editIndex === null ? gerarProtocolo() : historico[editIndex].protocolo,
+    nome: nome,
+    servicoVal: s,
+    localVal: l,
+    horarioVal: h,
+    servico: labelsServico[s],
+    local: labelsLocal[l],
+    horario: labelsHorario[h],
+    prioridade: prioridade,
+    motivo: motivo,
+    plano: obterPlano(prioridade)
+  };
+
+  mostrarResultado(chamado);
+
+  if (editIndex === null) {
+    historico.push(chamado);
+  } else {
+    historico[editIndex] = chamado;
+    editIndex = null;
+    document.getElementById("btn-classificar").textContent = "Classificar chamado";
+  }
+
+  salvarHistorico();
+  atualizarHistorico();
+  mostrarToast("Chamado " + chamado.protocolo + " classificado como " + labelsPrioridade[chamado.prioridade]);
+}
+
+function mostrarResultado(chamado) {
+  var resultado = document.getElementById("resultado");
+  var acoes = obterAcoes(chamado.prioridade);
+
+  resultado.innerHTML =
+    '<div class="result-card ticket-pop ' + chamado.prioridade + '">' +
+      '<div class="ticket-top">' +
+        '<div>' +
+          '<span class="ticket-label">Protocolo</span>' +
+          '<strong>' + chamado.protocolo + '</strong>' +
+        '</div>' +
+        '<span class="ticket-status">' + labelsPrioridade[chamado.prioridade] + '</span>' +
+      '</div>' +
+      '<div class="ticket-body">' +
+        '<div class="result-client">' + escaparHTML(chamado.nome) + '</div>' +
+        '<div class="result-detail">' + chamado.servico + " · " + chamado.local + " · " + chamado.horario + '</div>' +
+        '<div class="result-reason">' + chamado.motivo + '</div>' +
+      '</div>' +
+      '<div class="result-plan">' +
+        '<div class="result-plan-item"><span>Tempo</span><strong>' + chamado.plano.tempo + '</strong></div>' +
+        '<div class="result-plan-item"><span>Equipe</span><strong>' + chamado.plano.equipe + '</strong></div>' +
+        '<div class="result-plan-item"><span>Canal</span><strong>' + chamado.plano.canal + '</strong></div>' +
+        '<div class="result-plan-item"><span>Status</span><strong>Aberto</strong></div>' +
+      '</div>' +
+      '<div class="action-list">' +
+        acoes.map(function(acao, index) {
+          return '<div class="action-item"><span>' + (index + 1) + '</span>' + acao + '</div>';
+        }).join("") +
+      '</div>' +
+    '</div>';
+}
+
+function mostrarPlaceholderResultado() {
+  document.getElementById("resultado").innerHTML =
+    '<div class="empty-result">' +
+      '<span class="empty-kicker">Resultado</span>' +
+      '<strong>Aguardando classificação</strong>' +
+      '<p>A prioridade aparecerá aqui quando o chamado estiver completo.</p>' +
+    '</div>';
+}
+
+function atualizarHistorico() {
+  var total = historico.length;
+  var cnt = contarPrioridades();
+
+  document.getElementById("total-chamados").textContent = total;
+  document.getElementById("btn-exportar").disabled = historico.length === 0;
+  atualizarGrafico(cnt, total);
+
+  if (historico.length === 0) {
+    document.getElementById("historico-area").style.display = "none";
+    document.getElementById("historico-lista").innerHTML = "";
+    document.getElementById("cnt-alta").textContent = 0;
+    document.getElementById("cnt-media").textContent = 0;
+    document.getElementById("cnt-baixa").textContent = 0;
+    return;
+  }
+
+  document.getElementById("historico-area").style.display = "block";
+
+  var lista = document.getElementById("historico-lista");
+  var itens = historico.map(function(c, index) {
+    return {
+      chamado: c,
+      index: index
+    };
+  }).filter(function(item) {
+    return filtroHistorico === "todos" || item.chamado.prioridade === filtroHistorico;
+  }).reverse();
+
+  if (itens.length === 0) {
+    lista.innerHTML = '<div class="hist-empty">Nenhum chamado neste filtro.</div>';
+  } else {
+    lista.innerHTML = itens.map(function(item) {
+      var c = item.chamado;
+
+    return '<div class="hist-item">' +
+      '<div>' +
+        '<div class="hist-name">' + escaparHTML(c.nome) + '</div>' +
+        '<div class="hist-detail">' + c.protocolo + " · " + c.servico + " · " + c.local + '</div>' +
+      '</div>' +
+      '<div class="hist-side">' +
+        '<span class="hist-badge ' + c.prioridade + '">' + labelsPrioridade[c.prioridade] + '</span>' +
+        '<div class="hist-actions">' +
+          '<button type="button" data-action="editar" data-index="' + item.index + '">Editar</button>' +
+          '<button type="button" data-action="remover" data-index="' + item.index + '">Remover</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+    }).join("");
+  }
+
+  document.getElementById("cnt-alta").textContent = cnt.alta;
+  document.getElementById("cnt-media").textContent = cnt.media;
+  document.getElementById("cnt-baixa").textContent = cnt.baixa;
+}
+
+function atualizarGrafico(cnt, total) {
+  var alta = total ? (cnt.alta / total) * 100 : 0;
+  var media = total ? (cnt.media / total) * 100 : 0;
+  var baixa = total ? (cnt.baixa / total) * 100 : 0;
+
+  document.getElementById("chart-alta").style.width = alta + "%";
+  document.getElementById("chart-media").style.width = media + "%";
+  document.getElementById("chart-baixa").style.width = baixa + "%";
+}
+
+function setFiltroHistorico(filtro) {
+  filtroHistorico = filtro;
+
+  document.querySelectorAll(".filter-btn").forEach(function(btn) {
+    btn.classList.toggle("active", btn.dataset.filter === filtro);
+  });
+
+  atualizarHistorico();
+}
+
+function acaoHistorico(event) {
+  var btn = event.target.closest("[data-action]");
+
+  if (!btn) return;
+
+  var index = Number(btn.dataset.index);
+
+  if (btn.dataset.action === "editar") {
+    editarChamado(index);
+  } else if (btn.dataset.action === "remover") {
+    removerChamado(index);
+  }
+}
+
+function editarChamado(index) {
+  var chamado = historico[index];
+
+  if (!chamado) return;
+
+  editIndex = index;
+
+  document.getElementById("cliente").value = chamado.nome;
+  selecionarCampo("servico", chamado.servicoVal || buscarValor(labelsServico, chamado.servico));
+  selecionarCampo("local", chamado.localVal || buscarValor(labelsLocal, chamado.local));
+  selecionarCampo("horario", chamado.horarioVal || buscarValor(labelsHorario, chamado.horario));
+  document.getElementById("btn-classificar").textContent = "Salvar alterações";
+
+  mostrarResultado(chamado);
+  checkReady();
+  mostrarToast("Editando chamado " + chamado.protocolo);
+}
+
+function removerChamado(index) {
+  var chamado = historico[index];
+
+  if (!chamado) return;
+
+  historico.splice(index, 1);
+
+  if (editIndex === index) {
+    limparFormulario();
+  } else if (editIndex !== null && editIndex > index) {
+    editIndex--;
+  }
+
+  salvarHistorico();
+  atualizarHistorico();
+  mostrarToast("Chamado " + chamado.protocolo + " removido");
+}
+
+function selecionarCampo(field, valor) {
+  sel[field] = valor || null;
+
+  document.querySelectorAll('.opt-btn[data-field="' + field + '"]').forEach(function(btn) {
+    btn.classList.toggle("selected", btn.dataset.val === valor);
+  });
+}
+
+function buscarValor(labels, texto) {
+  var encontrado = null;
+
+  Object.keys(labels).forEach(function(chave) {
+    if (labels[chave] === texto) {
+      encontrado = chave;
+    }
+  });
+
+  return encontrado;
+}
+
+function resetar() {
+  historico = [];
+  salvarHistorico();
+  limparFormulario();
+  atualizarHistorico();
+  mostrarToast("Histórico limpo com sucesso");
+}
+
+function novoChamado() {
+  limparFormulario();
+  mostrarToast("Campos prontos para um novo chamado");
+}
+
+function limparFormulario() {
+  editIndex = null;
+  document.getElementById("btn-classificar").textContent = "Classificar chamado";
+
+  sel = {
+    servico: null,
+    local: null,
+    horario: null
+  };
+
+  document.getElementById("cliente").value = "";
+
+  document.querySelectorAll(".opt-btn").forEach(function(b) {
+    b.classList.remove("selected");
+  });
+
+  mostrarPlaceholderResultado();
+  checkReady();
+}
+
+function carregarHistorico() {
+  try {
+    var salvo = localStorage.getItem(STORAGE_KEY);
+    historico = salvo ? JSON.parse(salvo).map(normalizarChamado) : [];
+  } catch (erro) {
+    historico = [];
+  }
+}
+
+function normalizarChamado(chamado) {
+  var servicoVal = chamado.servicoVal || buscarValor(labelsServico, chamado.servico);
+  var localVal = chamado.localVal || buscarValor(labelsLocal, chamado.local);
+  var horarioVal = chamado.horarioVal || buscarValor(labelsHorario, chamado.horario);
+  var prioridade = chamado.prioridade || "baixa";
+
+  return {
+    protocolo: chamado.protocolo || gerarProtocolo(),
+    nome: chamado.nome || "Cliente",
+    servicoVal: servicoVal,
+    localVal: localVal,
+    horarioVal: horarioVal,
+    servico: labelsServico[servicoVal] || chamado.servico || "Serviço",
+    local: labelsLocal[localVal] || chamado.local || "Local",
+    horario: labelsHorario[horarioVal] || chamado.horario || "Horário",
+    prioridade: prioridade,
+    motivo: chamado.motivo || "Chamado recuperado do histórico salvo.",
+    plano: chamado.plano || obterPlano(prioridade)
+  };
+}
+
+function salvarHistorico() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(historico));
+  } catch (erro) {
+    // O simulador continua funcionando mesmo se o navegador bloquear o armazenamento.
+  }
+}
+
+function alternarTema() {
+  var escuro = !document.body.classList.contains("dark-theme");
+
+  aplicarTema(escuro ? "dark" : "light");
+  mostrarToast(escuro ? "Tema escuro ativado" : "Tema claro ativado");
+}
+
+function carregarTema() {
+  try {
+    aplicarTema(localStorage.getItem(THEME_KEY) || "light");
+  } catch (erro) {
+    aplicarTema("light");
+  }
+}
+
+function aplicarTema(tema) {
+  var escuro = tema === "dark";
+
+  document.body.classList.toggle("dark-theme", escuro);
+  document.getElementById("btn-theme").querySelector("strong").textContent = escuro ? "Claro" : "Tema";
+
+  try {
+    localStorage.setItem(THEME_KEY, escuro ? "dark" : "light");
+  } catch (erro) {
+    // Preferência visual não é obrigatória para o simulador funcionar.
+  }
+}
+
+function exportarRelatorio() {
+  if (historico.length === 0) {
+    mostrarToast("Nenhum chamado para exportar");
+    return;
+  }
+
+  var cnt = contarPrioridades();
+  var linhas = [
+    "Porto Seguro - Assistência 24h",
+    "Relatório de chamados da sessão",
+    "Gerado em: " + new Date().toLocaleString("pt-BR"),
+    "",
+    "Totais",
+    "Alta: " + cnt.alta,
+    "Média: " + cnt.media,
+    "Baixa: " + cnt.baixa,
+    "",
+    "Chamados"
+  ];
+
+  historico.forEach(function(c, index) {
+    linhas.push(
+      "",
+      (index + 1) + ". " + c.protocolo,
+      "Cliente: " + c.nome,
+      "Serviço: " + c.servico,
+      "Local: " + c.local,
+      "Horário: " + c.horario,
+      "Prioridade: " + labelsPrioridade[c.prioridade],
+      "Tempo estimado: " + c.plano.tempo,
+      "Equipe indicada: " + c.plano.equipe,
+      "Motivo: " + c.motivo
+    );
+  });
+
+  var blob = new Blob([linhas.join("\n")], { type: "text/plain;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var link = document.createElement("a");
+
+  link.href = url;
+  link.download = "relatorio-chamados-porto.txt";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+
+  mostrarToast("Relatório exportado");
+}
+
+function contarPrioridades() {
+  var cnt = {
+    alta: 0,
+    media: 0,
+    baixa: 0
+  };
+
+  historico.forEach(function(c) {
+    cnt[c.prioridade]++;
+  });
+
+  return cnt;
+}
+
+function atualizarLinhaDecisao(analise) {
+  var lista = document.getElementById("decision-list");
+
+  lista.innerHTML = analise.regras.map(function(regra) {
+    return '<div class="decision-item ' + regra.tipo + '">' + regra.texto + '</div>';
+  }).join("");
+}
+
+function obterAnalise(servico, local, horario) {
+  if (!servico && !local && !horario) {
+    return {
+      prioridade: "baixa",
+      pontos: 0,
+      titulo: "Aguardando dados",
+      texto: "A classificação será estimada conforme as opções forem selecionadas.",
+      regras: [
+        { tipo: "muted", texto: "Aguardando dados do chamado." }
+      ]
+    };
+  }
+
+  if (servico === "acidente") {
+    return {
+      prioridade: "alta",
+      pontos: 96,
+      titulo: "Risco alto provável",
+      texto: "Acidente exige atendimento imediato e encaminhamento prioritário.",
+      regras: [
+        { tipo: "danger", texto: "Acidente de trânsito ativa prioridade alta." },
+        { tipo: local === "via publica" ? "danger" : "warn", texto: local ? "Local informado: " + labelsLocal[local] + "." : "Local ainda não informado." },
+        { tipo: horario === "noite" ? "danger" : "warn", texto: horario ? "Horário informado: " + labelsHorario[horario] + "." : "Horário ainda não informado." }
+      ]
+    };
+  }
+
+  if (local === "via publica" && horario === "noite") {
+    return {
+      prioridade: "alta",
+      pontos: 90,
+      titulo: "Risco alto provável",
+      texto: "Via pública durante a noite aumenta a exposição do cliente.",
+      regras: [
+        { tipo: "danger", texto: "Via pública aumenta exposição do cliente." },
+        { tipo: "danger", texto: "Atendimento noturno eleva o risco operacional." },
+        { tipo: servico ? "warn" : "muted", texto: servico ? "Serviço informado: " + labelsServico[servico] + "." : "Serviço ainda não informado." }
+      ]
+    };
+  }
+
+  if ((servico === "guincho" || servico === "pane seca") && local === "via publica") {
+    return {
+      prioridade: "media",
+      pontos: 64,
+      titulo: "Risco médio provável",
+      texto: "Veículo parado em via pública precisa de atendimento em tempo razoável.",
+      regras: [
+        { tipo: "warn", texto: labelsServico[servico] + " em via pública requer atenção." },
+        { tipo: horario === "noite" ? "danger" : "good", texto: horario ? "Horário informado: " + labelsHorario[horario] + "." : "Horário ainda não informado." },
+        { tipo: "warn", texto: "Prioridade média por possível impacto no trânsito." }
+      ]
+    };
+  }
+
+  if (local === "via publica" || horario === "noite") {
+    return {
+      prioridade: "media",
+      pontos: 48,
+      titulo: "Risco em observação",
+      texto: "Há sinal de atenção, mas a prioridade final depende do serviço informado.",
+      regras: [
+        { tipo: local === "via publica" ? "warn" : "muted", texto: local ? "Local informado: " + labelsLocal[local] + "." : "Local ainda não informado." },
+        { tipo: horario === "noite" ? "warn" : "muted", texto: horario ? "Horário informado: " + labelsHorario[horario] + "." : "Horário ainda não informado." },
+        { tipo: servico ? "good" : "muted", texto: servico ? "Serviço informado: " + labelsServico[servico] + "." : "Serviço ainda não informado." }
+      ]
+    };
+  }
+
+  return {
+    prioridade: "baixa",
+    pontos: 26,
+    titulo: "Risco baixo provável",
+    texto: "O chamado aparenta estar em condição mais segura para atendimento padrão.",
+    regras: [
+      { tipo: "good", texto: local ? "Local informado: " + labelsLocal[local] + "." : "Local ainda não informado." },
+      { tipo: horario ? "good" : "muted", texto: horario ? "Horário informado: " + labelsHorario[horario] + "." : "Horário ainda não informado." },
+      { tipo: servico ? "good" : "muted", texto: servico ? "Serviço informado: " + labelsServico[servico] + "." : "Serviço ainda não informado." }
+    ]
+  };
+}
+
+function obterPlano(prioridade) {
+  if (prioridade === "alta") {
+    return {
+      tempo: "Até 30 min",
+      equipe: "Emergência",
+      canal: "Prioritário"
+    };
+  }
+
+  if (prioridade === "media") {
+    return {
+      tempo: "Até 60 min",
+      equipe: "Campo",
+      canal: "Central 24h"
+    };
+  }
+
+  return {
+    tempo: "Até 120 min",
+    equipe: "Padrão",
+    canal: "Central 24h"
+  };
+}
+
+function gerarProtocolo() {
+  var agora = new Date();
+  var data = String(agora.getFullYear()).slice(2) +
+    String(agora.getMonth() + 1).padStart(2, "0") +
+    String(agora.getDate()).padStart(2, "0");
+  var maior = historico.reduce(function(max, c) {
+    var partes = (c.protocolo || "").split("-");
+    var numero = Number(partes[2] || 0);
+
+    return numero > max ? numero : max;
+  }, 0);
+  var numero = String(maior + 1).padStart(3, "0");
+
+  return "PS-" + data + "-" + numero;
+}
+
+function obterAcoes(prioridade) {
+  if (prioridade === "alta") {
+    return [
+      "Acionar equipe emergencial e manter contato ativo com o cliente.",
+      "Confirmar ponto de referência e condições de segurança no local.",
+      "Priorizar deslocamento da unidade mais próxima."
+    ];
+  }
+
+  if (prioridade === "media") {
+    return [
+      "Registrar localização exata e melhor ponto de encontro.",
+      "Encaminhar para equipe de campo dentro do SLA previsto.",
+      "Monitorar retorno do prestador até a chegada."
+    ];
+  }
+
+  return [
+    "Registrar chamado no fluxo padrão de assistência.",
+    "Confirmar disponibilidade do cliente para atendimento.",
+    "Acompanhar status até conclusão do serviço."
+  ];
+}
+
+function mostrarToast(texto) {
+  var toast = document.getElementById("toast");
+
+  toast.textContent = texto;
+  toast.classList.add("show");
+
+  window.clearTimeout(mostrarToast.timer);
+  mostrarToast.timer = window.setTimeout(function() {
+    toast.classList.remove("show");
+  }, 2600);
+}
+
+function escaparHTML(texto) {
+  return texto
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+</script>
+</body>
+
+</html>

@@ -1,97 +1,278 @@
 <!DOCTYPE html>
-<html lang="en">
-
-  <head>
-    <meta charset="UTF-8">
-    <title>Simulador de central de ajuda PIM - Unip</title>
-    <link rel="stylesheet" href="./style.css">
-
-  </head>
-    
-  <body>
-  <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Porto Seguro — Simulador de Chamados 24h</title>
+  <title>Porto Seguro - Simulador de Chamados 24h</title>
   <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 
 <body>
-<div class="container">
+  <main class="container" aria-labelledby="titulo-simulador">
+    <header class="top-panel">
+      <div class="sim-header">
+        <div class="brand-block">
+          <div class="sim-logo" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none">
+              <path d="M10 2L3 6v5c0 4 3.5 7 7 8 3.5-1 7-4 7-8V6L10 2z" fill="white" fill-opacity="0.95" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="sim-title" id="titulo-simulador">Porto Seguro - Assistência 24h</h1>
+            <p class="sim-sub">Simulador de classificação de chamados · PIM I 2026</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="theme-toggle" id="btn-theme" type="button" aria-label="Alternar tema">
+            <span aria-hidden="true">◐</span>
+            <strong>Tema</strong>
+          </button>
+          <span class="status-pill">Online 24h</span>
+        </div>
+      </div>
 
-  <div class="sim-header">
-    <div class="sim-logo">
-      <svg viewBox="0 0 20 20" fill="none">
-        <path d="M10 2L3 6v5c0 4 3.5 7 7 8 3.5-1 7-4 7-8V6L10 2z" fill="white" fill-opacity="0.95"/>
-      </svg>
+      <div class="header-stats" aria-label="Informações do simulador">
+        <div class="header-stat">
+          <span class="header-stat-kicker">Fluxo</span>
+          <strong>Triagem</strong>
+        </div>
+        <div class="header-stat">
+          <span class="header-stat-kicker">Chamados</span>
+          <strong id="total-chamados">0</strong>
+        </div>
+        <div class="header-stat">
+          <span class="header-stat-kicker">Projeto</span>
+          <strong>ADS 2026</strong>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace-grid">
+      <section class="form-panel" aria-label="Dados do chamado">
+        <div class="panel-heading">
+          <span class="panel-index">01</span>
+          <div>
+            <h2>Dados do chamado</h2>
+            <p>Informe os dados para calcular a prioridade do atendimento.</p>
+          </div>
+        </div>
+
+        <section class="field-group field-name">
+          <label class="field-label" for="cliente">Nome do cliente</label>
+          <input class="name-input" type="text" id="cliente" placeholder="Ex: João Silva" autocomplete="name">
+        </section>
+
+        <section class="field-group">
+          <span class="field-label">Tipo de serviço</span>
+          <div class="options-grid" id="servico-opts">
+            <button class="opt-btn s-blue" type="button" data-field="servico" data-val="acidente">
+              <span class="opt-icon icon-warning" aria-hidden="true"></span>
+              <span>Acidente</span>
+            </button>
+            <button class="opt-btn s-blue" type="button" data-field="servico" data-val="guincho">
+              <span class="opt-icon icon-tow" aria-hidden="true"></span>
+              <span>Guincho</span>
+            </button>
+            <button class="opt-btn s-blue" type="button" data-field="servico" data-val="pane seca">
+              <span class="opt-icon icon-fuel" aria-hidden="true"></span>
+              <span>Pane seca</span>
+            </button>
+            <button class="opt-btn s-blue" type="button" data-field="servico" data-val="chaveiro">
+              <span class="opt-icon icon-key" aria-hidden="true"></span>
+              <span>Chaveiro</span>
+            </button>
+            <button class="opt-btn s-blue" type="button" data-field="servico" data-val="troca de pneu">
+              <span class="opt-icon icon-wheel" aria-hidden="true"></span>
+              <span>Troca de pneu</span>
+            </button>
+            <button class="opt-btn s-blue" type="button" data-field="servico" data-val="socorro mecanico">
+              <span class="opt-icon icon-wrench" aria-hidden="true"></span>
+              <span>Socorro mecânico</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="field-group">
+          <span class="field-label">Local</span>
+          <div class="options-grid" id="local-opts">
+            <button class="opt-btn s-amber" type="button" data-field="local" data-val="via publica">
+              <span class="opt-icon icon-road" aria-hidden="true"></span>
+              <span>Via pública</span>
+            </button>
+            <button class="opt-btn s-amber" type="button" data-field="local" data-val="garagem">
+              <span class="opt-icon icon-garage" aria-hidden="true"></span>
+              <span>Garagem</span>
+            </button>
+            <button class="opt-btn s-amber" type="button" data-field="local" data-val="residencia">
+              <span class="opt-icon icon-home" aria-hidden="true"></span>
+              <span>Residência</span>
+            </button>
+            <button class="opt-btn s-amber" type="button" data-field="local" data-val="estacionamento">
+              <span class="opt-icon icon-parking" aria-hidden="true"></span>
+              <span>Estacionamento</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="field-group">
+          <span class="field-label">Horário</span>
+          <div class="options-grid compact-grid" id="horario-opts">
+            <button class="opt-btn s-teal" type="button" data-field="horario" data-val="dia">
+              <span class="opt-icon icon-sun" aria-hidden="true"></span>
+              <span>Dia (6h - 18h)</span>
+            </button>
+            <button class="opt-btn s-teal" type="button" data-field="horario" data-val="noite">
+              <span class="opt-icon icon-moon" aria-hidden="true"></span>
+              <span>Noite (18h - 6h)</span>
+            </button>
+          </div>
+        </section>
+
+        <button class="sim-btn" id="btn-classificar" type="button" disabled>Classificar chamado</button>
+        <p class="form-hint" id="form-hint">Preencha cliente, serviço, local e horário para classificar.</p>
+
+        <div class="secondary-actions">
+          <button class="ghost-btn" id="btn-novo" type="button">Novo chamado</button>
+          <button class="ghost-btn" id="btn-exportar" type="button" disabled>Exportar relatório</button>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Painel da triagem">
+        <section class="progress-card">
+          <div class="progress-head">
+            <span>Preenchimento</span>
+            <strong id="progress-value">0%</strong>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="step-list">
+            <div class="step-item" id="step-cliente"><span>Cliente</span></div>
+            <div class="step-item" id="step-servico"><span>Serviço</span></div>
+            <div class="step-item" id="step-local"><span>Local</span></div>
+            <div class="step-item" id="step-horario"><span>Horário</span></div>
+          </div>
+        </section>
+
+        <section class="priority-card" id="priority-card">
+          <div class="risk-dial" aria-hidden="true">
+            <span id="risk-score">0</span>
+            <small>risco</small>
+          </div>
+          <div class="priority-copy">
+            <span class="priority-kicker">Prévia operacional</span>
+            <strong id="risk-title">Aguardando dados</strong>
+            <p id="risk-text">A classificação será estimada conforme as opções forem selecionadas.</p>
+          </div>
+        </section>
+
+        <section class="summary-card">
+          <div class="summary-title">Resumo da triagem</div>
+          <div class="summary-row">
+            <span>Cliente</span>
+            <strong id="sum-cliente">Aguardando</strong>
+          </div>
+          <div class="summary-row">
+            <span>Serviço</span>
+            <strong id="sum-servico">Não selecionado</strong>
+          </div>
+          <div class="summary-row">
+            <span>Local</span>
+            <strong id="sum-local">Não selecionado</strong>
+          </div>
+          <div class="summary-row">
+            <span>Horário</span>
+            <strong id="sum-horario">Não selecionado</strong>
+          </div>
+        </section>
+
+        <section class="dispatch-card">
+          <div class="dispatch-item">
+            <span>Tempo estimado</span>
+            <strong id="dispatch-time">--</strong>
+          </div>
+          <div class="dispatch-item">
+            <span>Equipe indicada</span>
+            <strong id="dispatch-team">--</strong>
+          </div>
+          <div class="dispatch-item">
+            <span>Canal</span>
+            <strong id="dispatch-channel">Central 24h</strong>
+          </div>
+        </section>
+
+        <section class="decision-card">
+          <div class="decision-head">
+            <span class="decision-icon" aria-hidden="true">✓</span>
+            <div>
+              <strong>Linha de decisão</strong>
+              <p>Regras analisadas pelo simulador</p>
+            </div>
+          </div>
+          <div class="decision-list" id="decision-list">
+            <div class="decision-item muted">Aguardando dados do chamado.</div>
+          </div>
+        </section>
+
+        <div id="resultado" aria-live="polite">
+          <div class="empty-result">
+            <span class="empty-kicker">Resultado</span>
+            <strong>Aguardando classificação</strong>
+            <p>A prioridade aparecerá aqui quando o chamado estiver completo.</p>
+          </div>
+        </div>
+
+        <section id="historico-area" class="history-area">
+          <hr class="divider">
+          <div class="history-head">
+            <div class="history-title">Chamados desta sessão</div>
+            <div class="filter-tabs" aria-label="Filtrar histórico">
+              <button class="filter-btn active" type="button" data-filter="todos">Todos</button>
+              <button class="filter-btn" type="button" data-filter="alta">Alta</button>
+              <button class="filter-btn" type="button" data-filter="media">Média</button>
+              <button class="filter-btn" type="button" data-filter="baixa">Baixa</button>
+            </div>
+          </div>
+          <div class="priority-chart" aria-label="Gráfico de prioridades">
+            <div class="chart-track">
+              <span class="chart-segment alta" id="chart-alta"></span>
+              <span class="chart-segment media" id="chart-media"></span>
+              <span class="chart-segment baixa" id="chart-baixa"></span>
+            </div>
+            <div class="chart-legend">
+              <span><i class="alta"></i>Alta</span>
+              <span><i class="media"></i>Média</span>
+              <span><i class="baixa"></i>Baixa</span>
+            </div>
+          </div>
+          <div id="historico-lista"></div>
+
+          <div class="stats-row">
+            <div class="stat-box alta">
+              <div class="stat-num" id="cnt-alta">0</div>
+              <div class="stat-lbl">Alta</div>
+            </div>
+            <div class="stat-box media">
+              <div class="stat-num" id="cnt-media">0</div>
+              <div class="stat-lbl">Média</div>
+            </div>
+            <div class="stat-box baixa">
+              <div class="stat-num" id="cnt-baixa">0</div>
+              <div class="stat-lbl">Baixa</div>
+            </div>
+          </div>
+
+          <button class="reset-btn" id="btn-resetar" type="button">Limpar histórico</button>
+        </section>
+      </aside>
     </div>
-    <div>
-      <div class="sim-title">Porto Seguro — Assistência 24h</div>
-      <div class="sim-sub">Simulador de classificação de chamados · PIM I 2026</div>
-    </div>
-  </div>
 
-  <div class="field-group">
-    <label class="field-label">Nome do cliente</label>
-    <input class="name-input" type="text" id="cliente" placeholder="Ex: João Silva" oninput="checkReady()" />
-  </div>
+    <p class="pim-tag">UNIP · PIM I · Análise e Desenvolvimento de Sistemas · 2026</p>
+  </main>
 
-  <div class="field-group">
-    <label class="field-label">Tipo de serviço</label>
-    <div class="options-grid" id="servico-opts">
-      <button class="opt-btn s-blue" data-val="acidente" onclick="selectOpt('servico', this)">Acidente</button>
-      <button class="opt-btn s-blue" data-val="guincho" onclick="selectOpt('servico', this)">Guincho</button>
-      <button class="opt-btn s-blue" data-val="pane seca" onclick="selectOpt('servico', this)">Pane seca</button>
-      <button class="opt-btn s-blue" data-val="chaveiro" onclick="selectOpt('servico', this)">Chaveiro</button>
-      <button class="opt-btn s-blue" data-val="troca de pneu" onclick="selectOpt('servico', this)">Troca de pneu</button>
-      <button class="opt-btn s-blue" data-val="socorro mecanico" onclick="selectOpt('servico', this)">Socorro mecânico</button>
-    </div>
-  </div>
-
-  <div class="field-group">
-    <label class="field-label">Local</label>
-    <div class="options-grid" id="local-opts">
-      <button class="opt-btn s-amber" data-val="via publica" onclick="selectOpt('local', this)">Via pública</button>
-      <button class="opt-btn s-amber" data-val="garagem" onclick="selectOpt('local', this)">Garagem</button>
-      <button class="opt-btn s-amber" data-val="residencia" onclick="selectOpt('local', this)">Residência</button>
-      <button class="opt-btn s-amber" data-val="estacionamento" onclick="selectOpt('local', this)">Estacionamento</button>
-    </div>
-  </div>
-
-  <div class="field-group">
-    <label class="field-label">Horário</label>
-    <div class="options-grid" id="horario-opts">
-      <button class="opt-btn s-teal" data-val="dia" onclick="selectOpt('horario', this)">Dia (6h – 18h)</button>
-      <button class="opt-btn s-teal" data-val="noite" onclick="selectOpt('horario', this)">Noite (18h – 6h)</button>
-    </div>
-  </div>
-
-  <button class="sim-btn" id="btn-classificar" onclick="classificar()" disabled>Classificar chamado</button>
-
-  <div id="resultado"></div>
-
-  <div id="historico-area" style="display:none">
-    <hr class="divider">
-    <div class="history-title">Chamados desta sessão</div>
-    <div id="historico-lista"></div>
-    <div class="stats-row">
-      <div class="stat-box alta"><div class="stat-num" id="cnt-alta">0</div><div class="stat-lbl">Alta</div></div>
-      <div class="stat-box media"><div class="stat-num" id="cnt-media">0</div><div class="stat-lbl">Média</div></div>
-      <div class="stat-box baixa"><div class="stat-num" id="cnt-baixa">0</div><div class="stat-lbl">Baixa</div></div>
-    </div>
-    <button class="reset-btn" onclick="resetar()">Limpar histórico</button>
-  </div>
-
-  <div class="pim-tag">UNIP · PIM I · Análise e Desenvolvimento de Sistemas · 2026</div>
-</div>
-
-<script src="script.js"></script>
+  <div class="toast" id="toast" role="status" aria-live="polite">Chamado classificado com sucesso</div>
 </body>
-</html>
-    <script  src="./script.js"></script>
 
-  </body>
-  
 </html>
